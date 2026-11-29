@@ -322,6 +322,8 @@ $('#des').onclick = async () => {
     // Un tour du joueur reste tel quel (ni choix ni état à mettre à part).
     p = m.role == 'assistant' ? split(noRolls($('#et').value), !c.noChoices, statOn(c) && statFields(c)) : { content: $('#et').value },
     old = m.content !== p.content && i < c.mem.upto;
+  // Sans texte de récit, le message partirait vide à l'API, qui refuserait alors chaque tour suivant.
+  if (!p.content.trim()) return toast('Message vide : pour le retirer, utilisez « Supprimer à partir d’ici »');
   setBody(m, p);
   if (m.alts) m.alts[m.ai] = p;
   // Message déjà résumé : sa ligne récente racontait l'ancienne version, et le résumé la garde.

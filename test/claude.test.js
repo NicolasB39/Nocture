@@ -239,12 +239,15 @@ test('sorties structurées : le schéma rejoint l’effort dans output_config, o
 test('mémoire : une réponse coupée ou un résumé vide laissent la mémoire intacte', async () => {
   const { app } = await import('../js/state.js');
   const { summarize } = await import('../js/ai.js');
-  const cur = app.cur;
+  const cur = app.cur,
+    busy = app.busy;
   for (const [stop, resume] of [
     ['max_tokens', 'Résumé coupé'],
     ['end_turn', '  ']
   ]) {
+    let calls = 0;
     globalThis.fetch = async () =>
+      ++calls &&
       new Response(
         JSON.stringify({
           content: [{ type: 'text', text: stop == 'max_tokens' ? '{"evenements":"' + resume : JSON.stringify({ evenements: resume, situation: resume, souvenirs: [], relations: [], lignes: [] }) }],
@@ -258,12 +261,14 @@ test('mémoire : une réponse coupée ou un résumé vide laissent la mémoire i
       messages: Array.from({ length: 130 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'message ' + i })),
       mem: { summary: 'Résumé précédent.', memories: [], relations: {}, lines: [], upto: 0 }
     };
-    app.cur = null;
+    // Histoire ouverte (sinon summarize ne fait rien) ; busy évite les écritures dans la page.
+    Object.assign(app, { cur: s, busy: true });
     await summarize(s);
+    assert.equal(calls, 1, 'le résumé a bien été demandé : ' + stop);
     assert.equal(s.mem.summary, 'Résumé précédent.', stop);
     assert.equal(s.mem.upto, 0, stop);
   }
-  app.cur = cur;
+  Object.assign(app, { cur, busy });
 });
 
 test('mémoire en échec : deux échecs de suite, puis plus d’essai avant 40 nouveaux messages ou la séance suivante', async () => {

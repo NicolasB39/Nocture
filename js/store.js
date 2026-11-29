@@ -278,7 +278,7 @@ const told = k => r => {
   return r;
 };
 // Journal des appels (journal.js) : les CALLS_MAX derniers, dans l'ordre d'envoi, sur cet appareil seulement.
-export const CALLS_MAX = 100;
+const CALLS_MAX = 100;
 export const addCall = ({ body, ...e }) =>
   new Promise((res, rej) => {
     const t = db.transaction(['calls', 'bodies'], 'readwrite'),
@@ -328,7 +328,11 @@ export const loadSet = () =>
 export const saveSet = () => tx('settings', 'readwrite', s => s.put({ key: 'main', value: S })).then(told('set'));
 export const loadStats = () => tx('settings', 'readonly', s => s.get('usage')).then(r => r?.value || null);
 export const saveStats = v => tx('settings', 'readwrite', s => s.put({ key: 'usage', value: v })).then(told('stats'));
+// Date d'une version : jamais avant la précédente. La fusion (merge.js) garde la version la plus récente ; une
+// horloge en retard sur celle de l'autre appareil ferait sinon passer de nouveaux tours pour plus anciens que la
+// version reçue, écrasés sans copie.
+export const stamp = s => (s.updated = Math.max(Date.now(), (s.updated || 0) + 1));
 export const save = (s = app.cur) => {
-  s.updated = Date.now();
+  stamp(s);
   return put(s);
 };

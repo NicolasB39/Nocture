@@ -151,7 +151,7 @@ const draw = () => {
     })
   );
 };
-export async function openJournal() {
+async function openJournal() {
   try {
     CALLS = (await getCalls()).reverse();
   } catch (e) {

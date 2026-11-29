@@ -3,7 +3,7 @@ import { nz } from './util.js';
 
 // Rappel de passages anciens : quand le résumé a perdu un détail, on retrouve par mots rares
 // (noms, lieux, objets) les anciens messages qui ne sont plus envoyés, et on en réinjecte un extrait.
-export const RECALL_N = 2;
+const RECALL_N = 2;
 const EXCERPT = 600;
 
 // Mots trop courants pour signaler un lien entre deux passages (sans accents, quatre lettres ou plus).

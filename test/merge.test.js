@@ -49,6 +49,15 @@ test('une tombstone postérieure supprime des deux côtés', () => {
   assert.equal(r.up, true);
 });
 
+test('supprimée ailleurs mais jouée ici depuis la dernière synchronisation : copie « (conflit) » avant la suppression', () => {
+  const r = run([s('a', T(40))], [], { a: T(50) }, {}, { a: T(10) });
+  assert.deepEqual(r.delLocal, ['a']);
+  assert.deepEqual(r.keep.map(x => [x.id, x.name]), [['copie', 'a (conflit)']]);
+  assert.deepEqual(r.copies.map(([c, from, fromR]) => [c.id, from, fromR]), [['copie', 'a', false]]);
+  // Rien joué ici depuis : pas de copie.
+  assert.deepEqual(run([s('a', T(10))], [], { a: T(50) }, {}, { a: T(10) }).copies, []);
+});
+
 test('une tombstone antérieure à une reprise ne supprime pas', () => {
   const r = run([s('a', T(80))], [], { a: T(50) }, {});
   assert.deepEqual(r.keep.map(x => x.id), ['a']);

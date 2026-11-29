@@ -12,6 +12,9 @@ export const localTree = () => {
     return null;
   }
 };
+// Adresse d'un fichier du dépôt : encodeURI laisse « # » et « ? », qui couperaient l'adresse (« Saison #2 »,
+// « Qui a tué ? ») ; ils sont codés aussi.
+const url = p => encodeURI(p).replace(/[#?]/g, encodeURIComponent);
 export const coverOf = (s, T) => {
   if (s.cover) return s.cover;
   if (!s.remote || !s.folder) return '';
@@ -19,7 +22,7 @@ export const coverOf = (s, T) => {
     f = (T || localTree() || []).find(
       p => p.startsWith(b) && /^cover\.(webp|png|jpe?g|gif)$/i.test(p.slice(b.length))
     );
-  return f ? encodeURI(f) : '';
+  return f ? url(f) : '';
 };
 const unq = p => {
   if (!p.startsWith('"')) return p;
@@ -48,7 +51,7 @@ const unq = p => {
 // Image à plat dans un dossier : nom sans extension en groupe 1.
 const IMGF = /^([^/]+)\.(webp|png|jpe?g|gif)$/i;
 const txt = p =>
-  fetch(encodeURI(p), { cache: 'no-cache' })
+  fetch(url(p), { cache: 'no-cache' })
     .then(r => (r.ok ? r.text() : ''))
     .catch(() => '');
 const kre = k => {
@@ -170,7 +173,7 @@ export async function loadCtx() {
   const codeOf = (n, b) => (ikey(b).startsWith(ikey(n) + '_') && !im[b] ? b : (n + '_' + b).toLowerCase());
   // Un code d'image : son URL, sa forme tolérante (ikey) et sa place dans la liste des images détectées.
   const add = (c, p) => {
-    im[c] = encodeURI(p);
+    im[c] = url(p);
     im[ikey(c)] ??= im[c];
     images.push({ code: c, url: im[c] });
   };
@@ -269,7 +272,7 @@ export async function loadCtx() {
             const m = (await txt(md)).match(/^\s*mots[-\s]?cl[ée]s\s*:\s*(.*)$/im);
             if (m) keys.push(...m[1].split(','));
           }
-          return { name: n, url: encodeURI(p), keys: keys.map(k => kre(nz(k.trim()))).filter(Boolean) };
+          return { name: n, url: url(p), keys: keys.map(k => kre(nz(k.trim()))).filter(Boolean) };
         }
       )
     );

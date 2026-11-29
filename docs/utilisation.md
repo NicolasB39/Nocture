@@ -152,6 +152,8 @@ Ce qui se passe pendant une synchronisation :
 
 - Une histoire jouée ou modifiée ici pendant qu'elle tourne n'est ni remplacée ni supprimée par la version en ligne : la synchronisation suivante garde la plus ancienne en copie « (conflit) », et l'enregistrement part en quittant la conversation ou l'application.
 - Une histoire supprimée ici pendant qu'elle tourne reste supprimée : la suppression part au passage suivant.
+- Une histoire supprimée sur un autre appareil, mais jouée ici depuis la dernière synchronisation (par exemple pendant un jeton expiré), est supprimée en gardant ces tours dans une copie « (conflit) ».
+- La date d'un enregistrement ne recule jamais : une horloge en retard sur celle de l'autre appareil ne fait pas passer de nouveaux tours pour plus anciens que la version reçue.
 - Si un autre appareil a réécrit un fichier sans avoir encore mis l'index à jour, c'est le fichier qui fait foi.
 
 **Importer** une sauvegarde JSON (Réglages) remplace les histoires de même identifiant, mais garde leur date d'origine : une vieille sauvegarde ne passe jamais pour la version la plus récente. Si la version en ligne diffère, la synchronisation suivante garde la plus récente et met l'autre en copie « (conflit) ». Une histoire supprimée puis réimportée n'est pas supprimée de nouveau.

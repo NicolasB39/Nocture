@@ -97,6 +97,23 @@ test('suppression : l’index est écrit avant l’effacement des fichiers', asy
   assert.ok(!GH.has(DIR + 'a.json'));
 });
 
+test('supprimée sur un autre appareil mais jouée ici depuis : tours gardés en copie « (conflit) »', async () => {
+  const d1 = device(story('a', 10));
+  const s1 = await pass(d1);
+  // Ici, a est jouée (jeton expiré, rien n'est parti) ; ailleurs, elle est supprimée ensuite.
+  d1.M.set('a', story('a', 30, 'tours jamais envoyés'));
+  const idx = remote('index.json');
+  GH.set(DIR + 'index.json', { text: JSON.stringify({ ...idx, items: [], tomb: { a: Date.now() } }), sha: 's' + ++sha });
+  GH.delete(DIR + 'a.json');
+  await pass(d1, s1);
+  assert.ok(!d1.M.has('a'), 'suppression appliquée');
+  const c = [...d1.M.values()];
+  assert.equal(c.length, 1);
+  assert.equal(c[0].name, 'A (conflit)');
+  assert.equal(c[0].messages[0].content, 'tours jamais envoyés');
+  assert.deepEqual(remote('index.json').items.map(x => x.name), ['A (conflit)'], 'copie envoyée');
+});
+
 test('suppression interrompue avant l’effacement : fichier orphelin effacé au passage suivant', async () => {
   const d = device(story('a', 10), story('b', 20));
   let st = await pass(d);
@@ -161,6 +178,32 @@ test('passe coupée après la réception : l’histoire reçue puis jouée ici n
   await pass(d2, s2);
   assert.deepEqual([...d2.M.keys()].sort(), ['a', 'c'], 'pas de copie « (conflit) »');
   assert.equal(remote('a.json').messages[0].content, 'suite sur 2');
+});
+
+test('jouée ici pendant la passe qui reçoit une version distante : rien n’est écrasé, copie « (conflit) » ensuite', async () => {
+  const d = device(story('a', 10));
+  const st = await pass(d);
+  // Un autre appareil a envoyé une version plus récente de a.
+  GH.set(DIR + 'a.json', { text: JSON.stringify({ ...story('a', 30, 'distant'), cv: '' }), sha: 's' + ++sha });
+  const idx = remote('index.json');
+  GH.set(DIR + 'index.json', {
+    text: JSON.stringify({ ...idx, items: idx.items.map(x => ({ ...x, updated: 30, fs: GH.get(DIR + 'a.json').sha })) }),
+    sha: 's' + ++sha
+  });
+  // Ici, un tour est joué juste après l'instantané de la passe.
+  const ga = d.db.getAll;
+  d.db.getAll = async () => {
+    const r = await ga();
+    d.M.set('a', story('a', 25, 'joué ici'));
+    return r;
+  };
+  const st2 = await pass(d, st);
+  d.db.getAll = ga;
+  assert.equal(d.M.get('a').messages[0].content, 'joué ici', 'la version distante n’écrase pas le tour joué ici');
+  await pass(d, st2);
+  const texts = [...d.M.values()].map(x => x.messages[0].content).sort();
+  assert.deepEqual(texts, ['distant', 'joué ici'], 'les deux versions gardées, l’une en copie');
+  assert.ok([...d.M.values()].some(x => x.name.endsWith('(conflit)')));
 });
 
 test('enregistrée pendant la passe : l’index et le repère suivent la version envoyée', async () => {

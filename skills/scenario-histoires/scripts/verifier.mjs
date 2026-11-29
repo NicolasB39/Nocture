@@ -86,6 +86,12 @@ if (!existsSync(dir) || !statSync(dir).isDirectory()) {
 }
 const name = basename(dir);
 if (/[:\\/]/.test(name)) err.push(`le nom du dossier contient un caractère risqué : ${name}`);
+// Noms exacts, casse comprise : l'application lit l'arbre du dépôt, où « Lorebook/ » n'est pas « lorebook/ »
+// (Windows, lui, ne fait pas la différence). planches/ est ignoré exprès.
+const KNOWN = /^((systeme|etat|avatar|intro|regles|inventaire|liens|images)\.md|personnages|monstres|decors|lorebook|planches|\..*)$/;
+for (const f of ls(dir))
+  // La couverture, elle, est trouvée quelle que soit la casse (coverOf) : « Cover.PNG » est lue.
+  if (!KNOWN.test(f) && !/^cover\.(webp|png|jpe?g|gif)$/i.test(f)) warn.push(`${f} n’est pas lu par l’application (noms attendus en minuscules : systeme.md, lorebook/, decors/…)`);
 
 // --- systeme.md ---
 const sysPath = join(dir, 'systeme.md');

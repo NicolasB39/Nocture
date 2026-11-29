@@ -1,6 +1,6 @@
 import { wkey as key } from './util.js';
 
-export const REL_MAX = 12;
+const REL_MAX = 12;
 export const MEM_MAX = 60;
 // Taille du résumé, gardé et envoyé : summaryOf en assemble 860 + 500 caractères au plus, un peu de marge en plus.
 export const SUM_MAX = 1400;
@@ -55,7 +55,7 @@ export const near = (a, b) => {
 };
 
 const marks = s => (String(s).normalize('NFD').match(/[\u0300-\u036f]/g) || []).length;
-export const better = (a, b) => (marks(b) > marks(a) || (!a.trim() && b.trim()) ? b : a);
+const better = (a, b) => (marks(b) > marks(a) || (!a.trim() && b.trim()) ? b : a);
 
 export function mergeRel(cur = {}, inc = {}, keep = [], max = REL_MAX) {
   const out = { ...cur };

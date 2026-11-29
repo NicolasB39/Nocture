@@ -9,13 +9,15 @@ import { ctx } from './state.js';
 import { wkey } from './util.js';
 
 const num = s => +String(s).replace('−', '-');
+// Espaces des milliers retirés (« 1 000 », espace fine ou insécable comprise) : « −1 000 Or » se lisait « 000 Or ».
+const thousands = s => String(s).replace(/(\d)[   ](?=\d{3}(?!\d))/g, '$1');
 
 // Changements écrits par le narrateur : « +1 Corde, −5 Or », « Corde +1 », « Inès : −1 ». Quantité 1 par défaut.
 export const deltas = t => {
   const out = [];
   for (const raw of String(t || '').split(/[,;\n]/)) {
     // Puce de liste (« - Inès +1 ») retirée : son tiret n'est pas un signe moins. Le tiret court « – » en est un.
-    const x = raw
+    const x = thousands(raw)
       .replace(/[*_.]+$/g, '')
       .trim()
       .replace(/^[-*•]\s+(?=\D)/, '')
@@ -23,7 +25,7 @@ export const deltas = t => {
     const a = x.match(/^([+−-])\s*(\d+)?\s*(.+)$/),
       b = !a && x.match(/^(.+?)\s*:?\s*([+−-])\s*(\d+)?$/),
       [s, n, k] = a ? [a[1], a[2], a[3]] : b ? [b[2], b[3], b[1]] : [];
-    const v = Math.min(999, +(n || 1));
+    const v = Math.min(1e6, +(n || 1));
     if (k?.trim() && v) out.push([k.trim(), s == '+' ? v : -v]);
   }
   return out.slice(0, 12);
@@ -33,7 +35,7 @@ export const deltas = t => {
 // Les lignes qui commencent par # sont des commentaires.
 export const parseInv = t => {
   const out = [];
-  for (const l of String(t || '').split('\n')) {
+  for (const l of thousands(t || '').split('\n')) {
     if (l.trim().startsWith('#')) continue;
     const m = l.match(/^\s*[-*•]?\s*([^:#]{1,40}?)\s*:\s*(\d+)(?:\s*\/\s*(\d+))?(?:\s*[,;]\s*[-−]\s*(\d+)\s*par\s+jour)?/i);
     if (m) out.push({ k: m[1].trim(), n: +m[2], max: m[3] ? +m[3] : null, day: m[4] ? +m[4] : 0 });
@@ -60,6 +62,9 @@ export const parseLiens = t => {
 // Personnage à fiche désigné par k : le nom exact d'abord (« Jean-Pierre » n'est pas « Jean »), sinon un nom
 // approchant (sameName : « Inès », « Inès la guérisseuse »).
 const charOf = (chars, k) => chars.find(c => wkey(c.name) == wkey(k)) || chars.find(c => sameName(c.name, k));
+// Nom d'objet sans accents ni casse, chaque mot sans son « s » ou « x » final : « −1 Ration » retire bien des
+// « Rations: 3 », au lieu d'être ignoré ou d'ouvrir une seconde ligne.
+const ik = k => wkey(k).replace(/\b(\w{3,})[sx]\b/g, '$1');
 export const invOn = s => !!(s?.remote && ctx.inv?.length);
 export const linksOn = s => !!(s?.remote && ctx.liens && ctx.chars?.length);
 
@@ -87,7 +92,7 @@ export const invOf = (ms, base = ctx.inv || [], upto = ms.length) => {
       day = d;
     }
     for (const [k, v] of m.inv || []) {
-      let x = items.find(y => wkey(y.k) == wkey(k));
+      let x = items.find(y => ik(y.k) == ik(k));
       if (!x) {
         if (v <= 0) continue;
         items.push((x = { k, n: 0, max: null, day: 0 }));
@@ -100,7 +105,7 @@ export const invOf = (ms, base = ctx.inv || [], upto = ms.length) => {
   }
   return { items: items.filter(x => x.start || x.n > 0), log };
 };
-export const invLine = x => x.k + ': ' + x.n + (x.max != null ? '/' + x.max : '');
+const invLine = x => x.k + ': ' + x.n + (x.max != null ? '/' + x.max : '');
 
 // Liens après les messages ms : 0 au départ pour chaque personnage à fiche, borné à l'échelle de liens.md. Un nom
 // qui ne désigne aucun personnage à fiche est ignoré.

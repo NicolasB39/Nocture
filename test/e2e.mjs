@@ -176,6 +176,27 @@ try {
     assert.equal(await pg.evaluate(() => (window.__missing ? window.__missing.size : 0)), 0);
   });
 
+  // Messages rangés par paquets de 25 (store.js) : un enregistrement ne réécrit que les paquets changés et efface
+  // ceux en trop. Sans cela, des messages supprimés reviendraient à la réouverture.
+  await step('stockage par paquets : raccourcir, modifier puis rallonger une longue histoire', async () => {
+    const r = await pg.evaluate(async () => {
+      const st = await import('/js/store.js'),
+        mk = i => ({ role: i % 2 ? 'assistant' : 'user', content: 'm' + i }),
+        s = { id: 'paq' + Date.now(), name: 'Paquets', updated: Date.now(), system: 'x', avatar: '', messages: Array.from({ length: 60 }, (_, i) => mk(i)) };
+      await st.put(s);
+      s.messages = s.messages.slice(0, 30);
+      s.messages[10] = { ...s.messages[10], content: 'modifié' };
+      await st.put(s);
+      const g = await st.getOne(s.id);
+      s.messages.push(mk(30), mk(31));
+      await st.put(s);
+      const g2 = await st.getOne(s.id);
+      await st.del(s.id, true);
+      return [g.messages.length, g.messages[10].content, g.messages.at(-1).content, g2.messages.length, g2.messages[10].content, g2.messages.at(-1).content];
+    });
+    assert.deepEqual(r, [30, 'modifié', 'm29', 32, 'modifié', 'm31']);
+  });
+
   await step('retour Android : ferme la feuille sans quitter la liste', async () => {
     await pg.click('#cfg');
     assert.ok(await pg.evaluate(() => document.querySelector('#dc').open));
@@ -892,7 +913,8 @@ try {
     await p4.evaluate(() => (document.querySelector('#msgs').scrollTop = 300));
     await wait(300);
     assert.ok((await nav()) > 0.8, 'flèches visibles au défilement');
-    await wait(2900);
+    // Effacées après 2,5 s puis un fondu de 0,4 s : attendues jusqu'à 6 s, une machine de CI chargée retarde la minuterie.
+    await until(p4, () => !(!document.querySelector('#nav').hidden && +getComputedStyle(document.querySelector('#nav')).opacity), null, 6000);
     assert.equal(await nav(), 0, 'flèches effacées pendant la lecture');
     await p4.evaluate(async () => (await import('/js/view.js')).navView());
     await wait(300);

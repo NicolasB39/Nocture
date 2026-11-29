@@ -151,6 +151,26 @@ test('une surcharge annoncée dans le flux de Claude avant tout texte est retent
   assert.ok(why.length && why.every(y => y == 'busy'));
 });
 
+test('Arrêter pendant la réflexion, avant tout texte : l’entrée déjà facturée est comptée', async () => {
+  const ac = new AbortController(),
+    enc = new TextEncoder();
+  let i = 0;
+  globalThis.fetch = async () =>
+    new Response(
+      new ReadableStream({
+        pull(c) {
+          if (i++ == 0) return c.enqueue(enc.encode(antStart));
+          // Comme un vrai arrêt : le flux est rejeté avec la raison, une simple chaîne.
+          ac.abort('stop');
+          c.error('stop');
+        }
+      }),
+      { status: 200, headers: { 'content-type': 'text/event-stream' } }
+    );
+  await assert.rejects(chat(ms, { ac, od: () => {}, primary: true }), /Annulé/);
+  assert.equal(lastTurn()?.e[0], 50, 'entrée de message_start comptée');
+});
+
 test('une réponse de Claude interrompue compte une sortie estimée, pas 1 jeton', async () => {
   const t = 'Une longue phrase de récit, reçue avant la coupure du réseau. '.repeat(10);
   queue([sse([antStart, antText(t)], true)]);

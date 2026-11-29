@@ -56,7 +56,7 @@ const IDX = 'index.json';
 const fname = id => id.replace(/[^\w-]/g, c => '~' + c.charCodeAt(0).toString(16).padStart(4, '0')) + '.json';
 const cname = id => fname(id).replace(/\.json$/, '.cover.json');
 const SQ = 100;
-export const cvh = s => {
+const cvh = s => {
   if (!s) return '';
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
@@ -73,6 +73,12 @@ const stub = x => ({
   ...(x.fs ? { fs: x.fs } : {}),
   ...(x.reset ? { reset: x.reset } : {})
 });
+// Requête vers GitHub : un échec du réseau (fetch rejeté) est marqué net, pour ne pas confondre une coupure avec
+// une erreur du code (une TypeError aussi) dans le message de synchronisation.
+const cut = e => {
+  throw Object.assign(new Error('Réseau indisponible.'), { net: true, cause: e });
+};
+const net = (...a) => fetch(...a).catch(cut);
 const GH = {
   file: B => (B.path || FN).trim(),
   dir: B => GH.file(B).replace(/\.json$/i, ''),
@@ -82,7 +88,7 @@ const GH = {
     Accept: a || 'application/vnd.github+json'
   }),
   async get(B, p) {
-    const r = await fetch(GH.u(B, p), { headers: GH.h(B), cache: 'no-store' });
+    const r = await net(GH.u(B, p), { headers: GH.h(B), cache: 'no-store' });
     if (r.status == 404) return null;
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw bkErr(r, j);
@@ -90,17 +96,18 @@ const GH = {
     let t;
     if (j.encoding == 'base64' && j.content) t = b64d(j.content);
     else {
-      const q = await fetch(GH.u(B, p), {
+      const q = await net(GH.u(B, p), {
         headers: GH.h(B, 'application/vnd.github.raw+json'),
         cache: 'no-store'
       });
       if (!q.ok) throw bkErr(q, {});
-      t = await q.text();
+      // Coupure pendant le téléchargement : erreur de réseau aussi.
+      t = await q.text().catch(cut);
     }
     return { data: parseBk(t), ref: j.sha };
   },
   async send(B, p, method, body) {
-    const r = await fetch(GH.u(B, p), {
+    const r = await net(GH.u(B, p), {
       method,
       headers: { ...GH.h(B), 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -117,7 +124,7 @@ const GH = {
     return j;
   },
   async list(B) {
-    const r = await fetch(GH.u(B, GH.dir(B)), { headers: GH.h(B), cache: 'no-store' });
+    const r = await net(GH.u(B, GH.dir(B)), { headers: GH.h(B), cache: 'no-store' });
     if (r.status == 404) return new Map();
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw bkErr(r, j);
@@ -130,7 +137,7 @@ const GH = {
   remove: (B, n, ref) => GH.send(B, GH.dir(B) + '/' + n, 'DELETE', { sha: ref }),
   async squash(B) {
     const j = async (p, body, method = 'POST') => {
-      const r = await fetch(`https://api.github.com/repos/${B.repo.trim()}${p}`, {
+      const r = await net(`https://api.github.com/repos/${B.repo.trim()}${p}`, {
         cache: 'no-store',
         headers: { ...GH.h(B), ...(body ? { 'Content-Type': 'application/json' } : {}) },
         ...(body ? { method, body: JSON.stringify(body) } : {})
@@ -203,7 +210,7 @@ export async function syncOnce(B, gone, { getAll, getOne, put, del } = DB) {
   for (const x of items) {
     const f = fname(x.id);
     if (!x.fs || !L.has(f) || L.get(f) === x.fs) continue;
-    const d = (await GH.read(B, f)).data || {};
+    const d = (await GH.read(B, f))?.data || {};
     Object.assign(x, {
       updated: +d.updated || x.updated,
       name: typeof d.name == 'string' ? d.name : x.name,
@@ -219,7 +226,7 @@ export async function syncOnce(B, gone, { getAll, getOne, put, del } = DB) {
   const remote = async id => {
     const f = fname(id);
     if (!L.has(f)) throw new Error('Sauvegarde incomplète : fichier ' + f + ' manquant.');
-    const d = (await GH.read(B, f)).data || {};
+    const d = (await GH.read(B, f))?.data || {};
     let cover = '';
     if (d.cv) {
       const [lc, lh] = LC.get(id) || [];
@@ -227,18 +234,13 @@ export async function syncOnce(B, gone, { getAll, getOne, put, del } = DB) {
       else {
         const g = cname(id);
         if (!L.has(g)) throw new Error('Sauvegarde incomplète : fichier ' + g + ' manquant.');
-        cover = (await GH.read(B, g)).data?.d || '';
+        cover = (await GH.read(B, g))?.data?.d || '';
       }
     }
     const x = clean({ ...d, cover });
     if (!x) throw new Error('Sauvegarde illisible : ' + f + '.');
     return x;
   };
-  const made = new Map();
-  for (const [c, src, fromR] of m.copies) {
-    const x = fromR ? await remote(src) : await getOne(src);
-    made.set(c.id, { ...x, id: c.id, name: c.name, updated: c.updated });
-  }
   // Histoire jouée ici pendant la synchronisation (instantané dépassé, ou réponse en cours) : la version
   // distante ne l'écrase pas. Le repère « vu » revient à l'instantané pour que la synchronisation suivante
   // voie les deux versions modifiées et en fasse une copie « (conflit) ». L'histoire ouverte est rechargée
@@ -246,6 +248,21 @@ export async function syncOnce(B, gone, { getAll, getOne, put, del } = DB) {
   const U = new Map(all.map(x => [x.id, x.updated])),
     busyOn = id => app.busy && app.cur?.id == id,
     hold = id => U.has(id) && (m.seen[id] = U.get(id));
+  // Copies « (conflit) ». Celle d'une histoire supprimée ailleurs n'est faite que si la suppression aura lieu
+  // (ni réponse en cours, ni enregistrement depuis l'instantané) : sinon l'histoire reste, et la copie ferait
+  // doublon. Une source disparue entre-temps ne donne pas de copie vide.
+  const made = new Map(),
+    drop = new Set();
+  for (const [c, src, fromR] of m.copies) {
+    const x = fromR ? await remote(src) : await getOne(src);
+    if (!x || (!fromR && m.delLocal.includes(src) && (busyOn(src) || x.updated !== U.get(src)))) drop.add(c.id);
+    else made.set(c.id, { ...x, id: c.id, name: c.name, updated: c.updated });
+  }
+  if (drop.size) {
+    m.toLocal = m.toLocal.filter(x => !drop.has(x.id));
+    m.keep = m.keep.filter(x => !drop.has(x.id));
+    for (const id of drop) delete m.seen[id];
+  }
   for (const x of m.toLocal) {
     const v = made.get(x.id) || (await remote(x.id));
     if (busyOn(x.id) || (await getOne(x.id))?.updated !== U.get(x.id)) {
@@ -367,7 +384,7 @@ export async function sync(manual) {
     LS.set('bk', Date.now());
     if (LS.get('bkd') === d0) LS.del('bkd');
   } catch (e) {
-    const n = e instanceof TypeError;
+    const n = !!e.net;
     if (!(n && !manual)) B.err = n ? 'Réseau indisponible.' : e.message;
   }
   // Réglages relus entre-temps (autre fenêtre, store.js) : S.bk n'est plus B, l'état y est recopié.

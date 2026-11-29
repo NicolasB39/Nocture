@@ -17,6 +17,8 @@ test('changements écrits par le narrateur, sous plusieurs formes', () => {
   assert.deepEqual(deltas('+1 Corde, −5 Or, -2 Rations'), [['Corde', 1], ['Or', -5], ['Rations', -2]]);
   assert.deepEqual(deltas('Corde +1 ; Inès : −1\n+ Lanterne'), [['Corde', 1], ['Inès', -1], ['Lanterne', 1]]);
   assert.deepEqual(deltas('rien à signaler'), []);
+  assert.deepEqual(deltas('−1 000 Or, −1000 Dette envers Gaudine, +2 500 Écus'), [['Or', -1000], ['Dette envers Gaudine', -1000], ['Écus', 2500]], 'milliers');
+  assert.deepEqual(parseInv('Or: 1 500\nDette: 1000'), [{ k: 'Or', n: 1500, max: null, day: 0 }, { k: 'Dette', n: 1000, max: null, day: 0 }]);
   assert.deepEqual(deltas('\n- Inès +1\n- +1 Corde\n– 2 Or'), [['Inès', 1], ['Corde', 1], ['Or', -2]], 'puces et tiret court');
 });
 
@@ -43,6 +45,9 @@ test('inventaire : changements appliqués, dépense impossible ignorée, borne, 
   assert.ok(!log.some(c => c.k == 'Or' && c.d == -30), 'dépense impossible ignorée');
   // Les quantités suivent l'historique : sans les derniers messages, la baisse n'a pas eu lieu.
   assert.equal(invOf(ms, base, 3).items.find(x => x.k == 'Rations').n, 3);
+  // Singulier ou pluriel : le même objet.
+  const p = invOf([a([['Ration', -1], ['Torches', 2], ['torche', -1]])], parseInv('Rations: 3')).items;
+  assert.deepEqual(Object.fromEntries(p.map(x => [x.k, x.n])), { Rations: 2, Torches: 1 });
 });
 
 test('liens : échelle, personnages à fiche seulement, bornes et paliers', () => {
@@ -67,6 +72,24 @@ test('balises retirées du récit, rangées dans la réponse, remises à l’éd
   setBody(m, p);
   assert.deepEqual(split(raw(m)).inv, p.inv, 'aller-retour par l’édition');
   assert.deepEqual(split(raw(m)).links, p.links);
+  // Bloc d'état jamais fermé, suivi d'un lien et d'un inventaire : ni fausse ligne d'état, ni lien compté deux fois
+  // après l'édition.
+  const q = split('Texte.\n\n<etat>\nLieu: Auberge\n<lien>Inès : +1</lien>\n<inventaire>+1 Corde</inventaire>\n<choix>\n1. a\n</choix>', true, 'Lieu');
+  assert.deepEqual(q.state, [['Lieu', 'Auberge']]);
+  assert.deepEqual(q.links, [['Inès', 1]]);
+  assert.deepEqual(q.inv, [['Corde', 1]]);
+  const e = { role: 'assistant', content: '' };
+  setBody(e, q);
+  assert.deepEqual(split(raw(e), true, 'Lieu').links, [['Inès', 1]], 'aller-retour sans doublon');
+  // Bloc fermé avec un lien égaré dedans : l'état va jusqu'à </etat>, rien ne fuit dans le récit.
+  const f = split('Texte.\n\n<etat>\nLieu: Auberge\n<lien>Inès +1</lien>\nJour: 3\n</etat>', true, 'Lieu, Jour');
+  assert.deepEqual(f.state, [['Lieu', 'Auberge'], ['Jour', '3']]);
+  assert.equal(f.content, 'Texte.');
+  assert.deepEqual(f.links, [['Inès', 1]]);
+  // Bloc non fermé suivi d'un autre bloc fermé : le premier s'arrête aux choix, il ne les emporte pas.
+  const g = split('Texte.\n<etat>\nLieu: Auberge\n<choix>\n1. Fuir\n</choix>\nSuite.\n<etat>\nLieu: Cave\n</etat>', true, 'Lieu');
+  assert.deepEqual(g.choices, ['Fuir']);
+  assert.deepEqual(g.state, [['Lieu', 'Auberge']]);
   const c = clean({ id: 'x', messages: [{ ...m, inv: [...m.inv, ['bad', 1.5], 'x'] }] });
   assert.deepEqual(c.messages[0].inv, p.inv);
   assert.deepEqual(c.messages[0].links, p.links);

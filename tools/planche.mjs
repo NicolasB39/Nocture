@@ -23,7 +23,10 @@ if (!src || !out || !names.length) {
 const tmp = mkdtempSync(join(tmpdir(), 'planche-'));
 try {
   execFileSync(process.execPath, ['skills/scenario-histoires/scripts/decouper.mjs', src, tmp, ...names], { stdio: 'inherit' });
-  const pngs = names.map(n => 'data:image/png;base64,' + readFileSync(join(tmp, n + '.png')).toString('base64'));
+  // Noms des images seulement (pas les options comme --garder-fond), et ceux que la découpe a vraiment écrits
+  // (une case vide est sautée).
+  const done = names.filter(n => !n.startsWith('--') && existsSync(join(tmp, n + '.png'))),
+    pngs = done.map(n => 'data:image/png;base64,' + readFileSync(join(tmp, n + '.png')).toString('base64'));
   const browser = await launch();
   const page = await browser.newPage();
   const { apercu, webps } = await page.evaluate(async urls => {
@@ -58,7 +61,7 @@ try {
   const ap = src.replace(/\.png$/i, '') + '-apercu.png';
   writeFileSync(ap, Buffer.from(apercu.split(',')[1], 'base64'));
   mkdirSync(out, { recursive: true });
-  names.forEach((n, i) => {
+  done.forEach((n, i) => {
     const f = join(out, n + '.webp'),
       png = join(out, n + '.png');
     writeFileSync(f, Buffer.from(webps[i].split(',')[1], 'base64'));

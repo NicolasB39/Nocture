@@ -1,4 +1,4 @@
-import { SUM_PLAY, summing } from './ai.js';
+import { SUM_PLAY, memHeld, summing } from './ai.js';
 import { SUM_KEEP } from './memory.js';
 import { invOf, invOn, invText, linkText, linksOf, linksOn } from './modes.js';
 import { on } from './bus.js';
@@ -32,7 +32,7 @@ import { $, el, ic, LS, msgEl, nfr, smooth } from './util.js';
 let IO = null,
   IK = '',
   IV = null;
-export const infoOf = () => {
+const infoOf = () => {
   const s = app.cur,
     m = s.mem,
     l = s.messages.at(-1),
@@ -118,7 +118,9 @@ const act = (i, m, last) => {
 // Nombre en tête d'une valeur (« 1 200 or » : 1200) et ce qui le suit (u) : une variation n'est montrée qu'entre
 // deux valeurs de même suite (« 9h » et « 14h30 » ne se comparent pas).
 const numOf = v => {
+  // Le vrai signe moins \u00ab \u2212 \u00bb (U+2212), que l'application \u00e9crit elle-m\u00eame (signed), compte comme \u00ab - \u00bb.
   const m = String(v)
+    .replace(/\u2212/g, '-')
     .replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, '$1')
     .match(/^(-?\d+(?:[.,]\d+)?)(.*)$/);
   return m ? { n: +m[1].replace(',', '.'), u: m[2].trim() } : null;
@@ -589,15 +591,17 @@ export function memRing() {
   const b = $('#send'),
     n = s.messages.length - s.mem.upto,
     run = summing(s.id),
+    // Deux échecs : plus d'essai avant quelques tours (ai.js) ; la jauge ne promet pas une mise à jour.
+    held = !run && memHeld(s),
     left = Math.max(0, Math.ceil((SUM_PLAY - n) / 2));
   b.style.setProperty('--mp', run ? 1 : Math.min(1, Math.max(0, (n - SUM_KEEP) / (SUM_PLAY - SUM_KEEP))));
-  b.classList.toggle('mnear', run || left <= 5);
+  b.classList.toggle('mnear', run || (!held && left <= 5));
   b.classList.toggle('mrun', run);
-  b.dataset.left = !run && left && left <= 5 ? left : '';
+  b.dataset.left = !run && !held && left && left <= 5 ? left : '';
   b.setAttribute(
     'aria-label',
     'Envoyer · mémoire : ' +
-      (run ? 'mise à jour en cours' : left ? left + (left > 1 ? ' tours' : ' tour') + ' avant la mise à jour' : 'mise à jour au prochain tour')
+      (run ? 'mise à jour en cours' : held ? 'mise à jour en attente après deux échecs' : left ? left + (left > 1 ? ' tours' : ' tour') + ' avant la mise à jour' : 'mise à jour au prochain tour')
   );
 }
 on('mem', memRing);

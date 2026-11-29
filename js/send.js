@@ -322,12 +322,14 @@ $('#send').onclick = async () => {
   if (!t || app.busy) return;
   // Verrou posé avant l'enregistrement : un double toucher pendant l'attente enverrait deux fois le tour.
   app.busy = true;
+  const pv = app.cur.messages.at(-1),
+    { alts, ai } = pv || {},
+    n = app.cur.messages.length;
   try {
     $('#inp').value = '';
     fit();
     LS.del('draft:' + app.cur.id);
-    const pv = app.cur.messages.at(-1);
-    if (pv?.alts) {
+    if (alts) {
       delete pv.alts;
       delete pv.ai;
     }
@@ -337,6 +339,19 @@ $('#send').onclick = async () => {
     // Si ce tour contient un jet, le dé sera lancé à l'affichage (view.js, throwDie).
     app.thrown = { i: app.cur.messages.length - 1, at: Date.now() };
     await save();
+  } catch (e) {
+    // Enregistrement refusé (stockage plein) : tout revient comme avant l'envoi (tour retiré, variantes de la
+    // réponse remises, texte dans la zone de saisie et dans le brouillon), avec l'erreur, au lieu de disparaître
+    // sans un mot.
+    app.cur.messages.length = n;
+    if (alts) Object.assign(pv, { alts, ai });
+    app.thrown = null;
+    $('#inp').value = t;
+    fit();
+    LS.set('draft:' + app.cur.id, t);
+    render();
+    err(e.message, 1);
+    return;
   } finally {
     app.busy = false;
   }

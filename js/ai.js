@@ -31,7 +31,7 @@ export const ANT_VERSION = '2026-10-21';
 // Haiku 5.5 coûte une vingtaine de fois moins que Sonnet 5.5.
 export const MEM_MODEL = 'claude-haiku-5-5';
 export const memModel = () => S.memModel || MEM_MODEL;
-export const EFFORTS = ['low', 'medium', 'high'];
+const EFFORTS = ['low', 'medium', 'high'];
 // L'effort (output_config.effort) règle la réflexion facturée avant chaque réponse. Accepté par Opus et
 // Sonnet 4.6 et suivants, Haiku 5.5, Fable et Mythos (et Opus 4.5) ; Haiku 4.5 et Sonnet 4.5 le refusent.
 export const effortOk = model => {
@@ -46,7 +46,7 @@ export const effortOk = model => {
 // qu'Anthropic choisit selon le motif du refus. Avec Sonnet 5.5, seuls les refus « cyber » et « frontier_llm »
 // sont relayés ; les autres (« general_harms », etc.) reviennent comme refus.
 export const FB_BETA = 'server-side-fallback-2026-07-01';
-export const fallbackOk = model => ['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5'].includes(base(model));
+const fallbackOk = model => ['claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-5-5'].includes(base(model));
 // En-tête bêta d'une requête Claude (le relais en cas de refus).
 export const antBetas = b => (b.fallbacks ? FB_BETA : '');
 // schema : réponse en JSON conforme à ce schéma (sorties structurées), garantie par l'API.
@@ -153,7 +153,7 @@ export const refusal = sd => {
 };
 // Erreurs passagères de l'API (surcharge, passerelle) : on retente.
 export const BUSY = new Set([500, 502, 503, 504, 529]);
-export const TRIES = 3;
+const TRIES = 3;
 // Délai avant l'essai a + 1, en secondes : celui qu'annonce l'API (retry-after), sinon base × 2, 4, 8…, plafonné.
 export const backoff = (a, ra, base = 1, max = 60) => Math.min(max, Math.max(1, Math.round(+ra || base * 2 ** (a + 1))));
 // Requête à l'API Messages : clé, version, et en-tête bêta du relais s'il est demandé.
@@ -221,8 +221,10 @@ export async function chat(
   };
   arm();
   const t0 = Date.now();
-  // Dernière requête envoyée, pour le journal des appels, même en cas d'échec.
-  let body = null;
+  // Dernière requête envoyée, pour le journal des appels, même en cas d'échec ; spent : ce qu'a coûté une réponse
+  // coupée avant tout texte (gardé ici : l'erreur reçue peut être une simple chaîne, la raison de l'arrêt).
+  let body = null,
+    spent = null;
   // Fin commune des deux lectures (flux ou bloc) : compte l'usage, journalise, puis rend la réponse ou lève
   // l'erreur. Un refus (relais compris) jette le texte déjà reçu, mais ce qui a été facturé est compté.
   const finish = ({ text, stop, sd, served, u, part = false }) => {
@@ -319,6 +321,8 @@ export async function chat(
             // Surcharge annoncée dans le flux avant tout texte (Claude répond 200 puis envoie l'erreur) :
             // rien n'a été écrit, on retente comme pour un 529.
             if (/^(overloaded|api)_error$/.test(et) && a < TRIES) {
+              // Essai abandonné, non compté : un arrêt pendant l'attente ne doit pas le compter non plus.
+              us = null;
               await retry(backoff(a), 'busy');
               continue;
             }
@@ -328,7 +332,12 @@ export async function chat(
           if (ex || (!fin && !fr)) part = true;
         } catch (e) {
           // Coupure après du texte (réseau, délai, Arrêter) : le texte reçu est gardé.
-          if (!tt) throw e;
+          if (!tt) {
+            // Coupure avant tout texte (Arrêter pendant la réflexion, délai, réseau) : l'entrée annoncée par
+            // message_start est facturée, elle est comptée (statistiques, coût du tour, journal).
+            if (us && (ac.signal.aborted || e instanceof TypeError)) spent = track(usageOf(us), served || mdl, primary);
+            throw e;
+          }
           part = true;
         }
         return finish({ text: tt, stop: fr, sd, served, u: usageOf(us), part });
@@ -358,7 +367,7 @@ export async function chat(
   } catch (e) {
     // Échec sans réponse comptée (erreur de l'API, réseau, arrêt) ; un refus ou une réponse vide l'est déjà.
     if (body && !e.logged)
-      journal(kind, body, { sid, key: mdl, err: ac.signal.aborted ? String(ac.signal.reason || 'arrêt') : e.message, ms: Date.now() - t0 });
+      journal(kind, body, { sid, key: mdl, ...spent, err: ac.signal.aborted ? String(ac.signal.reason || 'arrêt') : e.message, ms: Date.now() - t0 });
     if (ac.signal.aborted)
       throw new Error(
         ac.signal.reason == 'timeout'
@@ -476,12 +485,16 @@ export const batchGuard = (s, n) => {
 // Deux échecs de suite (FAIL : nombre, et messages au dernier échec) : plus d'essai à chaque tour, seulement en
 // début de séance ou après SUM_BATCH * 2 nouveaux messages, pour que la mémoire ne reste pas figée.
 const FAIL = new Map();
+// Mémoire en pause après deux échecs (aussi pour la jauge du bouton Envoyer, view.js).
+export const memHeld = s => {
+  const f = FAIL.get(s.id);
+  return f?.n >= 2 && s.messages.length - f.at < SUM_BATCH * 2;
+};
 export function summarize(s, start = false) {
   if (!s || app.cur !== s) return Promise.resolve();
-  const r = SUMS.get(s.id),
-    f = FAIL.get(s.id);
+  const r = SUMS.get(s.id);
   if (r?.s === s) return r.p;
-  if (!start && f?.n >= 2 && s.messages.length - f.at < SUM_BATCH * 2) return Promise.resolve();
+  if (!start && memHeld(s)) return Promise.resolve();
   const p = Promise.resolve(r?.p)
     .catch(() => {})
     .then(() => sumRun(s, start))
@@ -490,6 +503,9 @@ export function summarize(s, start = false) {
   return p;
 }
 async function sumRun(s, start) {
+  // Résumé enchaîné derrière un autre : l'histoire a pu être quittée entre-temps (ou rouverte, autre objet). Il
+  // referait le même lot depuis une copie périmée, sans les personnages à fiche : il ne part pas.
+  if (app.cur !== s) return;
   // État de la mémoire dans la bande #err : seulement si elle est vide ou porte encore notre message, pour ne
   // jamais écrire ni effacer celui d'un tour (échec avec Réessayer, réponse coupée, attente de débit).
   let said = '';

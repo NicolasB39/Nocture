@@ -1,4 +1,4 @@
-export const TOMB_TTL = 1.5552e10;
+const TOMB_TTL = 1.5552e10;
 // Une histoire GitHub jamais jouée n'est pas synchronisée (chaque appareil en crée une vide). Vidée exprès
 // pour recommencer (reset), elle l'est : sinon la version distante remettrait les anciens messages.
 export const syncable = s => !(s.remote && !(s.messages ? s.messages.length : s.n) && !s.reset);
@@ -29,6 +29,17 @@ export function merge(loc, rem, t1, t2, { seen = {}, now = Date.now(), nid = cop
       r = R.get(id),
       p = !r || (l && l.updated >= r.updated) ? l : r;
     if ((tomb[id] || 0) >= p.updated) {
+      // Supprimée ailleurs, mais jouée ici depuis la dernière synchronisation (tours jamais envoyés, par exemple
+      // pendant un jeton expiré) : ces tours sont gardés dans une copie « (conflit) » avant la suppression.
+      const cid = l && nid(l);
+      if (l && seen[id] != null && l.updated > seen[id] && !L.has(cid) && !R.has(cid)) {
+        const c = { ...l, id: cid, name: l.name + ' (conflit)', updated: now };
+        keep.push(c);
+        toLocal.push(c);
+        copies.push([c, l.id, false]);
+        next[c.id] = c.updated;
+        up = true;
+      }
       if (l) delLocal.push(id);
       if (r) up = true;
       continue;

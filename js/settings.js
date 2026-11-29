@@ -50,7 +50,7 @@ const extrasNote = () => {
     (per != null ? ' (≈ ' + money(per * 100, S.fx) + ' pour 100 réponses)' : '') +
     '. Décochez ce qui ne vous sert pas.';
 };
-export function openSc() {
+function openSc() {
   const c = app.cur.remote ? ctx : app.cur;
   $('#smo').value = app.cur.model || '';
   $('#sef').value = app.cur.effort || '';

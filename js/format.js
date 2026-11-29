@@ -4,13 +4,16 @@ import { decorFor, lieuOf, scene } from './scene.js';
 import { deltas, invText, linkText } from './modes.js';
 import { cap, el, ic, ikey, JET, nz, wkey } from './util.js';
 
-export const CHX = /<choix>[\s\S]*?(?:<\/choix>|$)/gi;
-// Bloc d'état jamais fermé : il s'arrête au bloc suivant (<choix>, <jet>) au lieu d'emporter la fin de la réponse.
-export const ETX = /<etat>[\s\S]*?(?:<\/etat>|(?=<choix>|<jet>)|$)/gi;
+const CHX = /<choix>[\s\S]*?(?:<\/choix>|$)/gi;
+// Bloc d'état jamais fermé : il s'arrête au bloc suivant (<choix>, <jet>, <inventaire>, <lien>) au lieu d'emporter
+// la fin de la réponse, ou un changement de lien qui deviendrait une fausse ligne d'état. Fermé plus loin (avant
+// tout autre <etat>), il va jusqu'à </etat>, même avec une balise égarée dedans (parseEtat l'ignore).
+const ETS = '<etat>([\\s\\S]*?)(?:<\\/etat>|(?=(?:<choix>|<jet>|<inventaire>|<lien>)(?!(?:(?!<etat>)[\\s\\S])*<\\/etat>))|$)';
+const ETX = new RegExp(ETS, 'gi');
 // Changements de l'inventaire et des liens (modes.js) : rangés dans la réponse, jamais affichés dans le récit.
 // Une balise jamais fermée s'arrête à la fin de sa ligne : elle n'emporte pas le récit qui suit.
-export const INX = /<inventaire>(?:([\s\S]*?)<\/inventaire>|([^\n]*))/gi;
-export const LNX = /<lien>(?:([\s\S]*?)<\/lien>|([^\n]*))/gi;
+const INX = /<inventaire>(?:([\s\S]*?)<\/inventaire>|([^\n]*))/gi;
+const LNX = /<lien>(?:([\s\S]*?)<\/lien>|([^\n]*))/gi;
 // Annonce du lieu en tête de réponse (protocol.js) : lue pendant l'affichage progressif, jamais affichée ni
 // gardée. La suppression s'arrête à la fin de la ligne : une balise mal fermée n'emporte pas la narration.
 export const LIX = /<lieu>[^\n]*?(?:<\/lieu>|(?=\n)|$)/gi;
@@ -27,10 +30,12 @@ export const passageLieu = (t, prev, old) => {
 // rendre comme le rendu complet.
 export const liveText = v => v.replace(LIX, '').replace(/^\s*<[a-z]{0,4}$/i, '');
 export const parseEtat = t => {
-  const m = t.match(/<etat>([\s\S]*?)(?:<\/etat>|(?=<choix>|<jet>)|$)/i);
+  const m = t.match(new RegExp(ETS, 'i'));
   if (!m) return [];
   return m[1]
     .split('\n')
+    // Une balise égarée dans le bloc (« <lien>Inès : +1</lien> ») n'est pas une ligne d'état.
+    .filter(l => !/^\s*</.test(l))
     .map(l => {
       const x = l.replace(/^[\s\-*•]+/, '').replace(/\*\*/g, ''),
         i = x.indexOf(':');
@@ -75,7 +80,7 @@ export const looseChoices = t => {
 // et l'état, ou null : une réplique « Inès : viens » n'a pas un nom de champ, et un état à moitié reconnu (la
 // remontée bute sur une autre ligne « X: y ») n'est pas coupé en deux.
 const SLINE = /^\s*[-*•]?\s*\[?\s*([^:[\]\n]{1,30}?)\s*:\s*(.+?)\s*\]?\s*$/;
-export const looseState = (t, fields) => {
+const looseState = (t, fields) => {
   const names = String(fields || '')
     .split(/[,\n]/)
     .map(f => wkey(f.replace(/\(.*$/, '')).split(' ').filter(Boolean))

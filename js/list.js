@@ -3,7 +3,7 @@ import { emit, on } from './bus.js';
 import { recapOff } from './recap.js';
 import { coverOf, getTree, localTree } from './scenarios.js';
 import { S, app } from './state.js';
-import { clean, del, getAll, getOne, put, saveSet } from './store.js';
+import { clean, del, getAll, getOne, put, saveSet, stamp } from './store.js';
 import { $, LS, ago, dlg, el, hue, ic, initial, nz, uid, vt } from './util.js';
 
 export async function showList() {
@@ -149,7 +149,7 @@ export async function renameStory(id) {
     s = await target(id);
   if (!n || n == s.name) return false;
   s.name = n;
-  s.updated = Date.now();
+  stamp(s);
   await put(s);
   return true;
 }
@@ -205,8 +205,11 @@ $('#mx').onclick = async () => {
       ok: 'Supprimer'
     })
   ) {
+    // Marque de suppression jamais plus ancienne que l'histoire (sa date peut dépasser l'horloge d'ici, stamp) : la
+    // fusion n'applique une suppression que si elle est au moins aussi récente que la version.
+    const u = (await getOne(app.menuId))?.updated || s.updated || 0;
     await del(app.menuId);
-    (S.tomb ??= {})[app.menuId] = Date.now();
+    (S.tomb ??= {})[app.menuId] = Math.max(Date.now(), u + 1);
     await saveSet();
     showList();
     if (bkOn()) sync();
