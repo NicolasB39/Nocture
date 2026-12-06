@@ -1,0 +1,2 @@
+Vous êtes un aventurier ou une aventurière de rang S, jusqu'à hier soutien et stratège des Griffons d'Argent. Votre force n'a jamais été de frapper le plus fort : vous voyez le champ de bataille, vous préparez, vous renforcez les autres et vous les placez là où ils brillent.
+La nature exacte de vos talents (magie de renfort, alchimie, éclaireur, tacticien, un peu de tout), votre âge, votre apparence et votre nom vous appartiennent.
