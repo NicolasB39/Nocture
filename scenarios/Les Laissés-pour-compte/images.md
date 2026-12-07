@@ -446,6 +446,234 @@ Avoid: chibi, flat cel shading, western cartoon, western fantasy game art, pixel
 node tools/planche.mjs planche-bastoche.png "scenarios/Les Laissés-pour-compte/personnages/Bastoche" neutre enthousiaste malade
 ```
 
+## Expressions en plus (personnages récurrents)
+
+Une deuxième planche de 3 expressions pour les personnages qu'on voit le plus. Joindre au générateur l'image `neutre.webp` du personnage (ou sa planche d'origine) : la ligne de tête du prompt lui demande de garder le même visage, la même coiffure et la même tenue. Sans image jointe, le personnage risque de ne pas ressembler aux premières expressions.
+
+### Nelle
+
+```
+Draw exactly the same character as in the attached image: same face, hair, eye color, outfit, colors and art style. Only the expressions and poses change.
+high-quality Japanese anime illustration, modern anime game key visual, semi-realistic anime proportions, beautiful detailed face, large detailed anime eyes with bright reflections and colored irises, fine delicate lineart, rich painterly shading with smooth gradients, glossy highlights on hair, soft rim light, cinematic lighting, warm golden fantasy palette, honey and parchment tones, crimson and steel accents.
+Character expression sheet: the same character shown 3 times side by side in a single row,
+identical outfit, hairstyle, proportions and lighting in every figure,
+a different upper-body pose and gesture for each emotion (head tilt, shoulders, arms, hands), matching the facial expression,
+arms and hands kept close to the figure, never reaching into the next figure,
+from left to right: flustered and blushing deeply, looking away, hugging a ledger to her chest; wide-eyed surprise, mouth open, glasses askew, hands raised; sad teary eyes, small trembling smile, hands holding her braids.
+A 22-year-old young woman, guild receptionist, slim, brown hair in two long braids, round glasses slipping down her nose, worn guild vest with frayed elbows over a white blouse, long dark skirt,
+waist-up portrait, every figure cut at the waist by the bottom edge of the image, head near the top edge,
+body turned three-quarters toward the viewer, which keeps the shoulders narrow, large detailed face,
+strong exaggerated anime facial expressions that read at a glance,
+every figure the same size, each one fitting inside its own equal share of the image width,
+both shoulders and upper arms of every figure entirely visible, with green background on both sides of them,
+a wide green gap between figures and a green margin on the left and right edges of the image,
+no figure touching or overlapping another,
+isolated on a plain flat uniform bright chroma-key green (#00FF00) background, no floor, no cast shadow, no props,
+no text, no labels, no frames or dividing lines, soft even lighting from the left,
+wide horizontal format 3:2.
+Avoid: chibi, flat cel shading, western cartoon, western fantasy game art, pixel art, thick outlines, flat colors, photorealistic, 3d render, text, watermark, signature, frame, border, different outfits, different characters, overlapping figures, green rim light, green reflections on the character, figures cut by the side edges, cropped shoulders, cropped arms, panel borders, full body, legs, cropped head, captions, labels, grid lines, panels
+```
+
+```
+node tools/planche.mjs planche-nelle-2.png "scenarios/Les Laissés-pour-compte/personnages/Nelle" gene surprise triste
+```
+
+### Ombeline
+
+```
+Draw exactly the same character as in the attached image: same face, hair, eye color, outfit, colors and art style. Only the expressions and poses change.
+high-quality Japanese anime illustration, modern anime game key visual, semi-realistic anime proportions, beautiful detailed face, large detailed anime eyes with bright reflections and colored irises, fine delicate lineart, rich painterly shading with smooth gradients, glossy highlights on hair, soft rim light, cinematic lighting, warm golden fantasy palette, honey and parchment tones, crimson and steel accents.
+Character expression sheet: the same character shown 3 times side by side in a single row,
+identical outfit, hairstyle, proportions and lighting in every figure,
+a different upper-body pose and gesture for each emotion (head tilt, shoulders, arms, hands), matching the facial expression,
+arms and hands kept close to the figure, never reaching into the next figure,
+from left to right: cold fury, eyes narrowed, jaw clenched, one hand slapping the air downward; caught off guard, eyes wide, composure cracking, a strand of hair escaping her bun; reluctant blush, glancing aside with a tight pout, arms crossed defensively.
+A 24-year-old elegant woman, head receptionist of the guild, neat red hair in a tight bun, almond-shaped eyes with dark eyeliner, crisp immaculate guild uniform with gold piping, small silver brooch,
+waist-up portrait, every figure cut at the waist by the bottom edge of the image, head near the top edge,
+body turned three-quarters toward the viewer, which keeps the shoulders narrow, large detailed face,
+strong exaggerated anime facial expressions that read at a glance,
+every figure the same size, each one fitting inside its own equal share of the image width,
+both shoulders and upper arms of every figure entirely visible, with green background on both sides of them,
+a wide green gap between figures and a green margin on the left and right edges of the image,
+no figure touching or overlapping another,
+isolated on a plain flat uniform bright chroma-key green (#00FF00) background, no floor, no cast shadow, no props,
+no text, no labels, no frames or dividing lines, soft even lighting from the left,
+wide horizontal format 3:2.
+Avoid: chibi, flat cel shading, western cartoon, western fantasy game art, pixel art, thick outlines, flat colors, photorealistic, 3d render, text, watermark, signature, frame, border, different outfits, different characters, overlapping figures, green rim light, green reflections on the character, figures cut by the side edges, cropped shoulders, cropped arms, panel borders, full body, legs, cropped head, captions, labels, grid lines, panels
+```
+
+```
+node tools/planche.mjs planche-ombeline-2.png "scenarios/Les Laissés-pour-compte/personnages/Ombeline" furieuse decontenancee gene
+```
+
+### Garance
+
+```
+Draw exactly the same character as in the attached image: same face, hair, eye color, outfit, colors and art style. Only the expressions and poses change.
+high-quality Japanese anime illustration, modern anime game key visual, semi-realistic anime proportions, beautiful detailed face, large detailed anime eyes with bright reflections and colored irises, fine delicate lineart, rich painterly shading with smooth gradients, glossy highlights on hair, soft rim light, cinematic lighting, warm golden fantasy palette, honey and parchment tones, crimson and steel accents.
+Character expression sheet: the same character shown 3 times side by side in a single row,
+identical outfit, hairstyle, proportions and lighting in every figure,
+a different upper-body pose and gesture for each emotion (head tilt, shoulders, arms, hands), matching the facial expression,
+arms and hands kept close to the figure, never reaching into the next figure,
+from left to right: fierce battle face, teeth bared, ears flat back, gripping a sword hilt over her shoulder; proud approving smirk, chin up, thumb pointing at herself; rare flustered blush, ears drooping, scratching the back of her head, eyes looking away.
+A 32-year-old wolf-beastkin woman, grey wolf ears, short black hair, athletic muscular build, leather gloves, sleeveless training tunic, old scar across her left shoulder, the hilts of two swords over her back,
+waist-up portrait, every figure cut at the waist by the bottom edge of the image, head near the top edge,
+body turned three-quarters toward the viewer, which keeps the shoulders narrow, large detailed face,
+strong exaggerated anime facial expressions that read at a glance,
+every figure the same size, each one fitting inside its own equal share of the image width,
+both shoulders and upper arms of every figure entirely visible, with green background on both sides of them,
+a wide green gap between figures and a green margin on the left and right edges of the image,
+no figure touching or overlapping another,
+isolated on a plain flat uniform bright chroma-key green (#00FF00) background, no floor, no cast shadow, no props,
+no text, no labels, no frames or dividing lines, soft even lighting from the left,
+wide horizontal format 3:2.
+Avoid: chibi, flat cel shading, western cartoon, western fantasy game art, pixel art, thick outlines, flat colors, photorealistic, 3d render, text, watermark, signature, frame, border, different outfits, different characters, overlapping figures, green rim light, green reflections on the character, figures cut by the side edges, cropped shoulders, cropped arms, panel borders, full body, legs, cropped head, captions, labels, grid lines, panels
+```
+
+```
+node tools/planche.mjs planche-garance-2.png "scenarios/Les Laissés-pour-compte/personnages/Garance" combat fiere gene
+```
+
+### Clémence
+
+```
+Draw exactly the same character as in the attached image: same face, hair, eye color, outfit, colors and art style. Only the expressions and poses change.
+high-quality Japanese anime illustration, modern anime game key visual, semi-realistic anime proportions, beautiful detailed face, large detailed anime eyes with bright reflections and colored irises, fine delicate lineart, rich painterly shading with smooth gradients, glossy highlights on hair, soft rim light, cinematic lighting, warm golden fantasy palette, honey and parchment tones, crimson and steel accents.
+Character expression sheet: the same character shown 3 times side by side in a single row,
+identical outfit, hairstyle, proportions and lighting in every figure,
+a different upper-body pose and gesture for each emotion (head tilt, shoulders, arms, hands), matching the facial expression,
+arms and hands kept close to the figure, never reaching into the next figure,
+from left to right: relieved soft smile, eyes closed, hand on her chest, shoulders dropping; flustered blush, hiding the lower half of her face behind her prayer book; quiet sadness, eyes lowered, holding back tears, hands folded in prayer.
+A 20-year-old petite young woman, silver hair, teary blue eyes, fitted black and white nun habit, prayer book clutched against her chest,
+waist-up portrait, every figure cut at the waist by the bottom edge of the image, head near the top edge,
+body turned three-quarters toward the viewer, which keeps the shoulders narrow, large detailed face,
+strong exaggerated anime facial expressions that read at a glance,
+every figure the same size, each one fitting inside its own equal share of the image width,
+both shoulders and upper arms of every figure entirely visible, with green background on both sides of them,
+a wide green gap between figures and a green margin on the left and right edges of the image,
+no figure touching or overlapping another,
+isolated on a plain flat uniform bright chroma-key green (#00FF00) background, no floor, no cast shadow, no props,
+no text, no labels, no frames or dividing lines, soft even lighting from the left,
+wide horizontal format 3:2.
+Avoid: chibi, flat cel shading, western cartoon, western fantasy game art, pixel art, thick outlines, flat colors, photorealistic, 3d render, text, watermark, signature, frame, border, different outfits, different characters, overlapping figures, green rim light, green reflections on the character, figures cut by the side edges, cropped shoulders, cropped arms, panel borders, full body, legs, cropped head, captions, labels, grid lines, panels
+```
+
+```
+node tools/planche.mjs planche-clemence-2.png "scenarios/Les Laissés-pour-compte/personnages/Clémence" soulagee gene triste
+```
+
+### Brune
+
+```
+Draw exactly the same character as in the attached image: same face, hair, eye color, outfit, colors and art style. Only the expressions and poses change.
+high-quality Japanese anime illustration, modern anime game key visual, semi-realistic anime proportions, beautiful detailed face, large detailed anime eyes with bright reflections and colored irises, fine delicate lineart, rich painterly shading with smooth gradients, glossy highlights on hair, soft rim light, cinematic lighting, warm golden fantasy palette, honey and parchment tones, crimson and steel accents.
+Character expression sheet: the same character shown 3 times side by side in a single row,
+identical outfit, hairstyle, proportions and lighting in every figure,
+a different upper-body pose and gesture for each emotion (head tilt, shoulders, arms, hands), matching the facial expression,
+arms and hands kept close to the figure, never reaching into the next figure,
+from left to right: grim determined battle face, teeth clenched, bracing behind her raised forearm guard; worried frown, glancing to the side, hand on her shoulder strap; embarrassed blush, sheepish grin, rubbing the back of her neck.
+A 21-year-old sturdy broad-shouldered young woman, short white hair, heavy plate armor over a tunic, huge tower shield strapped on her back,
+waist-up portrait, every figure cut at the waist by the bottom edge of the image, head near the top edge,
+body turned three-quarters toward the viewer, which keeps the shoulders narrow, large detailed face,
+strong exaggerated anime facial expressions that read at a glance,
+every figure the same size, each one fitting inside its own equal share of the image width,
+both shoulders and upper arms of every figure entirely visible, with green background on both sides of them,
+a wide green gap between figures and a green margin on the left and right edges of the image,
+no figure touching or overlapping another,
+isolated on a plain flat uniform bright chroma-key green (#00FF00) background, no floor, no cast shadow, no props,
+no text, no labels, no frames or dividing lines, soft even lighting from the left,
+wide horizontal format 3:2.
+Avoid: chibi, flat cel shading, western cartoon, western fantasy game art, pixel art, thick outlines, flat colors, photorealistic, 3d render, text, watermark, signature, frame, border, different outfits, different characters, overlapping figures, green rim light, green reflections on the character, figures cut by the side edges, cropped shoulders, cropped arms, panel borders, full body, legs, cropped head, captions, labels, grid lines, panels
+```
+
+```
+node tools/planche.mjs planche-brune-2.png "scenarios/Les Laissés-pour-compte/personnages/Brune" combat inquiete gene
+```
+
+### Ninon
+
+```
+Draw exactly the same character as in the attached image: same face, hair, eye color, outfit, colors and art style. Only the expressions and poses change.
+high-quality Japanese anime illustration, modern anime game key visual, semi-realistic anime proportions, beautiful detailed face, large detailed anime eyes with bright reflections and colored irises, fine delicate lineart, rich painterly shading with smooth gradients, glossy highlights on hair, soft rim light, cinematic lighting, warm golden fantasy palette, honey and parchment tones, crimson and steel accents.
+Character expression sheet: the same character shown 3 times side by side in a single row,
+identical outfit, hairstyle, proportions and lighting in every figure,
+a different upper-body pose and gesture for each emotion (head tilt, shoulders, arms, hands), matching the facial expression,
+arms and hands kept close to the figure, never reaching into the next figure,
+from left to right: pouting sulk, cheeks puffed, ears flattened, tail swishing, arms crossed around her staff; startled surprise, ears straight up, tail fluffed out, eyes round; flustered blush, ears drooping, hiding half her face behind her sleeve.
+A 23-year-old cat-beastkin woman, cat ears and a fluffy tail, messy silver hair, oversized loose mage robe, huge wooden staff held close to her body,
+waist-up portrait, every figure cut at the waist by the bottom edge of the image, head near the top edge,
+body turned three-quarters toward the viewer, which keeps the shoulders narrow, large detailed face,
+strong exaggerated anime facial expressions that read at a glance,
+every figure the same size, each one fitting inside its own equal share of the image width,
+both shoulders and upper arms of every figure entirely visible, with green background on both sides of them,
+a wide green gap between figures and a green margin on the left and right edges of the image,
+no figure touching or overlapping another,
+isolated on a plain flat uniform bright chroma-key green (#00FF00) background, no floor, no cast shadow, no props,
+no text, no labels, no frames or dividing lines, soft even lighting from the left,
+wide horizontal format 3:2.
+Avoid: chibi, flat cel shading, western cartoon, western fantasy game art, pixel art, thick outlines, flat colors, photorealistic, 3d render, text, watermark, signature, frame, border, different outfits, different characters, overlapping figures, green rim light, green reflections on the character, figures cut by the side edges, cropped shoulders, cropped arms, panel borders, full body, legs, cropped head, captions, labels, grid lines, panels
+```
+
+```
+node tools/planche.mjs planche-ninon-2.png "scenarios/Les Laissés-pour-compte/personnages/Ninon" boude surprise gene
+```
+
+### Héloïse
+
+```
+Draw exactly the same character as in the attached image: same face, hair, eye color, outfit, colors and art style. Only the expressions and poses change.
+high-quality Japanese anime illustration, modern anime game key visual, semi-realistic anime proportions, beautiful detailed face, large detailed anime eyes with bright reflections and colored irises, fine delicate lineart, rich painterly shading with smooth gradients, glossy highlights on hair, soft rim light, cinematic lighting, warm golden fantasy palette, honey and parchment tones, crimson and steel accents.
+Character expression sheet: the same character shown 3 times side by side in a single row,
+identical outfit, hairstyle, proportions and lighting in every figure,
+a different upper-body pose and gesture for each emotion (head tilt, shoulders, arms, hands), matching the facial expression,
+arms and hands kept close to the figure, never reaching into the next figure,
+from left to right: intense focus, squinting through her glasses at the potion flask held up at eye level; nervous worry, biting her thumbnail, eyes darting; embarrassed blush, pushing up her glasses, awkward smile.
+A 26-year-old woman alchemist, messy ash-blonde hair, purple dark circles, round glasses, oversized lab coat over a tight turtleneck, giant potion flask on a shoulder strap,
+waist-up portrait, every figure cut at the waist by the bottom edge of the image, head near the top edge,
+body turned three-quarters toward the viewer, which keeps the shoulders narrow, large detailed face,
+strong exaggerated anime facial expressions that read at a glance,
+every figure the same size, each one fitting inside its own equal share of the image width,
+both shoulders and upper arms of every figure entirely visible, with green background on both sides of them,
+a wide green gap between figures and a green margin on the left and right edges of the image,
+no figure touching or overlapping another,
+isolated on a plain flat uniform bright chroma-key green (#00FF00) background, no floor, no cast shadow, no props,
+no text, no labels, no frames or dividing lines, soft even lighting from the left,
+wide horizontal format 3:2.
+Avoid: chibi, flat cel shading, western cartoon, western fantasy game art, pixel art, thick outlines, flat colors, photorealistic, 3d render, text, watermark, signature, frame, border, different outfits, different characters, overlapping figures, green rim light, green reflections on the character, figures cut by the side edges, cropped shoulders, cropped arms, panel borders, full body, legs, cropped head, captions, labels, grid lines, panels
+```
+
+```
+node tools/planche.mjs planche-heloise-2.png "scenarios/Les Laissés-pour-compte/personnages/Héloïse" concentree inquiete gene
+```
+
+### Aube
+
+```
+Draw exactly the same character as in the attached image: same face, hair, eye color, outfit, colors and art style. Only the expressions and poses change.
+high-quality Japanese anime illustration, modern anime game key visual, semi-realistic anime proportions, beautiful detailed face, large detailed anime eyes with bright reflections and colored irises, fine delicate lineart, rich painterly shading with smooth gradients, glossy highlights on hair, soft rim light, cinematic lighting, warm golden fantasy palette, honey and parchment tones, crimson and steel accents.
+Character expression sheet: the same character shown 3 times side by side in a single row,
+identical outfit, hairstyle, proportions and lighting in every figure,
+a different upper-body pose and gesture for each emotion (head tilt, shoulders, arms, hands), matching the facial expression,
+arms and hands kept close to the figure, never reaching into the next figure,
+from left to right: deep blush, eyes lowered, fingers fidgeting with a strand of her blue hair, shy small smile; resolute serious face, brows firm, both hands gripping her staff, faint golden glow at its tip; startled surprise, hand over her mouth, eyes wide.
+A 22-year-old gentle young woman healer, very long straight blue hair, pure innocent look, immaculate white saint robe with gold embroidery, tall ornate staff held close against her shoulder,
+waist-up portrait, every figure cut at the waist by the bottom edge of the image, head near the top edge,
+body turned three-quarters toward the viewer, which keeps the shoulders narrow, large detailed face,
+strong exaggerated anime facial expressions that read at a glance,
+every figure the same size, each one fitting inside its own equal share of the image width,
+both shoulders and upper arms of every figure entirely visible, with green background on both sides of them,
+a wide green gap between figures and a green margin on the left and right edges of the image,
+no figure touching or overlapping another,
+isolated on a plain flat uniform bright chroma-key green (#00FF00) background, no floor, no cast shadow, no props,
+no text, no labels, no frames or dividing lines, soft even lighting from the left,
+wide horizontal format 3:2.
+Avoid: chibi, flat cel shading, western cartoon, western fantasy game art, pixel art, thick outlines, flat colors, photorealistic, 3d render, text, watermark, signature, frame, border, different outfits, different characters, overlapping figures, green rim light, green reflections on the character, figures cut by the side edges, cropped shoulders, cropped arms, panel borders, full body, legs, cropped head, captions, labels, grid lines, panels
+```
+
+```
+node tools/planche.mjs planche-aube-2.png "scenarios/Les Laissés-pour-compte/personnages/Aube" gene determinee surprise
+```
+
 ## Décors (16/9, dans decors/)
 
 Chaque décor s'enregistre en `decors/<nom>.webp`, avec à côté un `decors/<nom>.md` qui contient la ligne de mots-clés indiquée (sauf `defaut`, utilisé quand aucun lieu ne correspond).
