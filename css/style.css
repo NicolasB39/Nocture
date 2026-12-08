@@ -891,7 +891,6 @@ header > button:active {
   background: none;
 }
 .b .pic.cut .scf {
-  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
   mask-image: linear-gradient(to bottom, #000 80%, transparent);
 }
 .b .pic.cut + p {
