@@ -1014,7 +1014,6 @@ hr {
 /* Image à fond plein : la scène prend la largeur de l'image, pour que le nom posé dessus ne déborde pas. */
 .scn.flat {
   width: fit-content;
-  max-width: 100%;
   aspect-ratio: auto;
   overflow: visible;
   background: none;

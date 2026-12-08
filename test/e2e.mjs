@@ -689,7 +689,8 @@ try {
       'scenarios/demo/decors/taverne.md': 'Mots-clés : auberge, comptoir',
       'scenarios/demo/decors/defaut.png': await png(800, 450, '#33a'),
       'scenarios/nu/systeme.md': 'Narrateur.',
-      'scenarios/nu/personnages/Alice/alice.png': await png(100, 200, 'cut')
+      'scenarios/nu/personnages/Alice/alice.png': await png(100, 200, 'cut'),
+      'scenarios/nu/monstres/loup.png': await png(100, 200, 'cut')
     };
     await c3.route(base + '/index.json', r =>
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(Object.keys(F)) })
@@ -738,7 +739,8 @@ try {
           hfrac: (i.height * 0.85) / r.height,
           cx: (i.left + i.width / 2 - r.left) / r.width,
           feet: i.top + i.height * 0.95 - r.bottom,
-          head: (i.top + i.height * 0.1 - r.top) / r.height
+          head: (i.top + i.height * 0.1 - r.top) / r.height,
+          nm: s.querySelector('.nm')?.textContent ?? null
         };
       });
     };
@@ -761,10 +763,12 @@ try {
     assert.ok(Math.abs(g.hfrac - 0.94) < 0.03, 'hauteur du personnage : ' + g.hfrac);
     assert.ok(Math.abs(g.feet) < 2, 'bas de la silhouette à ' + g.feet + ' px du bas');
     assert.ok(Math.abs(g.cx - 0.75) < 0.02, 'centre à ' + g.cx);
+    assert.equal(g.nm, 'Alice', 'nom du personnage sur son image');
 
     await say('Qui est là ?', 'Bob arrive.\n\n{{img::bob_bob}}');
     g = await last('flat');
     assert.ok(g.flat && !g.decShown, 'image non détourée affichée seule');
+    assert.equal(g.nm, 'Bob', 'nom aussi sur une image à fond plein');
     await p3.waitForSelector('#pe.pea .pav');
     assert.match(await p3.getAttribute('#pe', 'aria-label'), /Personnages en scène : .*Bob/, 'Bob en scène dans l’en-tête');
 
@@ -869,6 +873,9 @@ try {
     await say('Bonjour.', 'Elle attend.\n\n{{img::alice_alice}}');
     g = await last('cut');
     assert.equal(g.dec, 'généré', 'scénario sans décor : fond généré');
+    await say('Un hurlement.', 'Un loup surgit.\n\n{{img::monstre_loup}}');
+    g = await last('cut');
+    assert.equal(g.nm, null, 'pas de nom sur un monstre');
     await c3.close();
   });
 
