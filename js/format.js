@@ -229,7 +229,7 @@ const imgFor = c => {
 const imgNode = (c, d) => {
   const u = imgFor(c);
   return u
-    ? scene(u, d ?? decorFor(''), { cls: 'pic', name: (ctx.chars || []).find(p => p.images?.some(k => IMG[k] == u))?.name })
+    ? scene(u, d ?? decorFor(''), { cls: 'pic', name: ctx.images.find(i => i.url == u)?.name })
     : el('span', { class: 'miss', text: 'image introuvable : ' + c.trim() });
 };
 // Typographie française, à l'affichage seulement (le texte enregistré et envoyé ne change pas) : apostrophes

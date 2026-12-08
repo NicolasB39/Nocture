@@ -888,8 +888,11 @@ header > button:active {
 /* Scène à personnage détouré : arrondie en haut, elle se fond dans le fond par le bas, d'où sort le texte. */
 .b .pic.cut {
   border-radius: 14px 14px 0 0;
-  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent);
-  mask-image: linear-gradient(to bottom, #000 85%, transparent);
+  background: none;
+}
+.b .pic.cut .scf {
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
 }
 .b .pic.cut + p {
   margin-top: 2px;
@@ -949,6 +952,14 @@ hr {
   border-radius: 14px;
   background: var(--s2);
 }
+/* Cadre du décor et du personnage (scene.js) : la scène entière, sauf pour une image à fond plein. */
+.scn .scf {
+  position: absolute;
+  inset: 0;
+}
+.scn.flat .scf {
+  position: static;
+}
 .scn .dec {
   position: absolute;
   inset: 0;
@@ -1001,8 +1012,10 @@ hr {
   filter: blur(1.5px);
   transform: scale(1.02);
 }
+/* Image à fond plein : la scène prend la largeur de l'image, pour que le nom posé dessus ne déborde pas. */
 .scn.flat {
-  width: auto;
+  width: fit-content;
+  max-width: 100%;
   aspect-ratio: auto;
   overflow: visible;
   background: none;
@@ -1024,14 +1037,14 @@ hr {
   inset: auto 0 0;
   padding: 2.2em 14px 9px;
   border-radius: 0 0 14px 14px;
-  background: linear-gradient(transparent, rgba(10, 10, 11, 0.78));
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 78%, transparent));
   pointer-events: none;
 }
 .scn .nm b {
   display: block;
   padding-left: 9px;
   border-left: 2px solid var(--ac);
-  color: #f2f2ee;
+  color: var(--fg);
   font-size: 15px;
   font-weight: 400;
   font-variant: small-caps;
@@ -1042,11 +1055,11 @@ hr {
 .scn.big .nm {
   border-radius: 0;
 }
-/* Dans le récit, la scène se fond par le bas sur 15 % de sa hauteur (.b .pic.cut) : le nom descend dans le haut du
-   fondu, encore presque opaque. Un padding en % se compte sur la largeur : 6 % = 10,7 % de la hauteur (16/9). */
+/* Dans le récit, le cadre se fond par le bas (.b .pic.cut .scf) ; le nom, hors du cadre, reste net au ras du bord,
+   sur le fondu qui lui sert de fond. */
 .b .pic.cut .nm {
-  padding-bottom: 6%;
-  border-radius: 0;
+  padding-bottom: 4px;
+  background: none;
 }
 .scn.av,
 .scn.av.flat {

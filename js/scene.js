@@ -181,8 +181,8 @@ export const scene = (u, d, o = {}) => {
     n = el(
       'div',
       { class: 'scn' + (o.cls ? ' ' + o.cls : ''), data: { u, d: d || '', x: o.x ?? 0.75, n: o.name || '' } },
-      backdrop(d),
-      im,
+      // Décor et personnage dans un même cadre (.scf) : le fondu du récit le prend, sans pâlir le nom posé dessus.
+      el('div', { class: 'scf' }, backdrop(d), im),
       // Nom du personnage en bas à gauche, sur un dégradé sombre.
       o.name ? el('span', { class: 'nm' }, el('b', { text: o.name })) : null
     );

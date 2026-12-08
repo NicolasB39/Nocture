@@ -171,11 +171,12 @@ export async function loadCtx() {
   // reste reconnu, pour les messages déjà écrits. Si un autre fichier a déjà pris le code court (joie.png et
   // maelys_joie.png), celui-ci garde le code doublé.
   const codeOf = (n, b) => (ikey(b).startsWith(ikey(n) + '_') && !im[b] ? b : (n + '_' + b).toLowerCase());
-  // Un code d'image : son URL, sa forme tolérante (ikey) et sa place dans la liste des images détectées.
-  const add = (c, p) => {
+  // Un code d'image : son URL, sa forme tolérante (ikey) et sa place dans la liste des images détectées, avec le nom
+  // du personnage (affiché sur l'image dans le récit, majuscule en tête ; aucun pour un monstre).
+  const add = (c, p, name) => {
     im[c] = url(p);
     im[ikey(c)] ??= im[c];
-    images.push({ code: c, url: im[c] });
+    images.push({ code: c, url: im[c], name });
   };
   for (const [n, files] of Object.entries(ch)) {
     const own = [];
@@ -184,7 +185,7 @@ export async function loadCtx() {
       if (m) {
         const b = m[1].toLowerCase(),
           c = codeOf(n, b);
-        add(c, pb + n + '/' + f);
+        add(c, pb + n + '/' + f, n[0].toUpperCase() + n.slice(1));
         if (c == b) im[ikey(n + '_' + b)] ??= im[c];
         own.push(c);
       }

@@ -50,7 +50,7 @@ Les codes d'images de tous les personnages sont envoyés en permanence, regroup�
 
 ### Images
 
-Les images de `personnages/<Nom>/` (formats `.png`, `.webp`, `.jpg`, `.jpeg`, `.gif`) sont proposées à l'IA sous le code `nom_fichier` (minuscules, sans extension). Un fichier qui commence déjà par le nom du personnage n'est pas préfixé une seconde fois : `maelys/maelys_joie.png` donne `maelys_joie` (le code doublé `maelys_maelys_joie` reste reconnu). L'IA les affiche avec `{{img::alice_sourire}}` seul sur une ligne.
+Les images de `personnages/<Nom>/` (formats `.png`, `.webp`, `.jpg`, `.jpeg`, `.gif`) sont proposées à l'IA sous le code `nom_fichier` (minuscules, sans extension). Un fichier qui commence déjà par le nom du personnage n'est pas préfixé une seconde fois : `maelys/maelys_joie.png` donne `maelys_joie` (le code doublé `maelys_maelys_joie` reste reconnu). L'IA les affiche avec `{{img::alice_sourire}}` seul sur une ligne. Le nom du dossier est écrit sur chaque image du récit, avec une majuscule en tête : l'écrire avec ses accents (`Maëlys` plutôt que `maelys`).
 
 L'application affiche l'image **là où le modèle l'écrit**, en tête, au milieu ou à la fin. Le protocole demande de la placer juste après le paragraphe où le personnage agit ou parle. Si un scénario demande lui-même « commence par l'image » dans son prompt système, cette phrase l'emporte.
 
