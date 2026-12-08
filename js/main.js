@@ -13,7 +13,7 @@ import './settings.js';
 import './journal.js';
 import './statview.js';
 
-const VERSION = '9d3f5ab19e';
+const VERSION = '55b2b3ea84';
 const pv = document.querySelector('meta[name="app-version"]')?.content;
 if (pv !== VERSION)
   window.__boot?.warn(
@@ -98,8 +98,13 @@ openDB()
       return queue(async () => {
         const saved = (await loadStats())?.d || {};
         loadUsage({ d: shift(saved, shift(STATS.d, base, -1)) });
-        base = structuredClone(STATS.d);
-        await saveStats(STATS);
+        const nb = structuredClone(STATS.d);
+        // Écriture refusée (stockage plein) : base revient à ce qui est sur le disque, l'écart sera réécrit
+        // à la prochaine écriture au lieu d'être perdu.
+        await saveStats(STATS).then(
+          () => (base = nb),
+          () => (base = saved)
+        );
       });
     };
     // Une autre fenêtre a enregistré : réglages relus ; statistiques relues si rien n'a été compté ici
