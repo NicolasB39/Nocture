@@ -225,11 +225,11 @@ const imgFor = c => {
   const m = ctx.images.filter(i => ikey(i.code).endsWith('_' + k));
   return m.length == 1 ? m[0].url : '';
 };
-// Personnage détouré posé sur le décor du moment (scene.js, place : en buste).
+// Personnage détouré posé sur le décor du moment (scene.js, place : en buste), avec son nom (pas pour un monstre).
 const imgNode = (c, d) => {
   const u = imgFor(c);
   return u
-    ? scene(u, d ?? decorFor(''), { cls: 'pic' })
+    ? scene(u, d ?? decorFor(''), { cls: 'pic', name: (ctx.chars || []).find(p => p.images?.some(k => IMG[k] == u))?.name })
     : el('span', { class: 'miss', text: 'image introuvable : ' + c.trim() });
 };
 // Typographie française, à l'affichage seulement (le texte enregistré et envoyé ne change pas) : apostrophes

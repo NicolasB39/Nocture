@@ -180,9 +180,11 @@ export const scene = (u, d, o = {}) => {
   const im = el('img', { class: 'chr', src: u, alt: '', loading: 'lazy', decoding: 'async' }),
     n = el(
       'div',
-      { class: 'scn' + (o.cls ? ' ' + o.cls : ''), data: { u, d: d || '', x: o.x ?? 0.75 } },
+      { class: 'scn' + (o.cls ? ' ' + o.cls : ''), data: { u, d: d || '', x: o.x ?? 0.75, n: o.name || '' } },
       backdrop(d),
-      im
+      im,
+      // Nom du personnage en bas à gauche, sur un dégradé sombre.
+      o.name ? el('span', { class: 'nm' }, el('b', { text: o.name })) : null
     );
   const set = a => {
     if (!a) return n.classList.add('flat');
@@ -210,7 +212,7 @@ export const scene = (u, d, o = {}) => {
 };
 
 export const zoomScene = n => {
-  const b = scene(n.dataset.u, n.dataset.d, { x: +n.dataset.x, cls: 'big' }),
+  const b = scene(n.dataset.u, n.dataset.d, { x: +n.dataset.x, cls: 'big', name: n.dataset.n }),
     dl = document.querySelector('#dpic');
   dl.querySelector('.scn')?.remove();
   dl.dataset.mo = n.closest('[data-mo]')?.dataset.mo || '';
