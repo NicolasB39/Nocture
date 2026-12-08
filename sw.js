@@ -1,4 +1,4 @@
-const C = 'nocturne-8962b393a1',
+const C = 'nocturne-f4c4f1aede',
   A = [
     './',
     'index.html',

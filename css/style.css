@@ -888,8 +888,8 @@ header > button:active {
 /* Scène à personnage détouré : arrondie en haut, elle se fond dans le fond par le bas, d'où sort le texte. */
 .b .pic.cut {
   border-radius: 14px 14px 0 0;
-  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
-  mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent);
+  mask-image: linear-gradient(to bottom, #000 85%, transparent);
 }
 .b .pic.cut + p {
   margin-top: 2px;
@@ -1042,10 +1042,10 @@ hr {
 .scn.big .nm {
   border-radius: 0;
 }
-/* Dans le récit, la scène se fond par le bas sur 20 % de sa hauteur (.b .pic.cut) : le nom remonte au-dessus du
-   fondu, le dégradé continue jusqu'en bas. Un padding en % se compte sur la largeur : 11,25 % = 20 % de 9/16. */
+/* Dans le récit, la scène se fond par le bas sur 15 % de sa hauteur (.b .pic.cut) : le nom descend dans le haut du
+   fondu, encore presque opaque. Un padding en % se compte sur la largeur : 6 % = 10,7 % de la hauteur (16/9). */
 .b .pic.cut .nm {
-  padding-bottom: calc(11.25% + 6px);
+  padding-bottom: 6%;
   border-radius: 0;
 }
 .scn.av,
