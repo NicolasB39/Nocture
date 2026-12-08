@@ -1058,7 +1058,7 @@ hr {
 /* Dans le récit, le cadre se fond par le bas (.b .pic.cut .scf) ; le nom, hors du cadre, reste net au ras du bord,
    sur le fondu qui lui sert de fond. */
 .b .pic.cut .nm {
-  padding-bottom: 4px;
+  padding-bottom: 12px;
   background: none;
 }
 .scn.av,
